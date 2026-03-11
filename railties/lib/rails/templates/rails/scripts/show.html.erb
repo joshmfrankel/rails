@@ -1,0 +1,58 @@
+<script>
+  function confirmRunScript(event) {
+    event.preventDefault();
+
+    if (!confirm('Are you sure you want to run this script?')) return;
+
+    const button = event.target;
+    button.disabled = true;
+    button.innerHTML = "Running...";
+    button.form.submit();
+  }
+</script>
+
+<a href="<%= rails_scripts_path %>"><< Back</a>
+<h1><%= @page_title %></h1>
+
+<% if flash[:alert] %>
+  Alert: <%= flash[:alert] %>
+<% end %>
+
+<% if @locked.present? %>
+   <%= link_to "Locked by script run (script_run_id: #{@locked})", url_for(script_run_id: @locked) %>
+<% end %>
+
+<%= button_to @locked.present? ? "Running..." : "Run Script", @current_script[:route], { onclick: "confirmRunScript(event)", disabled: @locked.present? } %>
+
+<div class="script-output">
+  <% if @script_run %>
+    <div>
+      <h3>Output</h3>
+      <pre><%= @script_run[:output] %></pre>
+    </div>
+
+    <% if @script_run[:errors].present? %>
+      <div>
+        <h3>Errors</h3>
+        <pre><%= @script_run[:errors] %></pre>
+      </div>
+    <% end %>
+
+    <div>
+      <h3>Metadata</h3>
+      <ul>
+        <li>Started at: <%= @script_run[:started_at] %></li>
+        <li>Finished at: <%= @script_run[:finished_at] %></li>
+        <li>Duration: <%= @script_run[:finished_at] - @script_run[:started_at] %> seconds</li>
+        <li>Status: <%= @script_run[:status] %></li>
+      </ul>
+    </div>
+  <% end %>
+</div>
+
+<br>
+
+<details>
+  <summary>Source code</summary>
+  <pre><%= File.read(script_filename) %></pre>
+</details>
