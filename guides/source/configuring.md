@@ -562,6 +562,46 @@ Revision can be accessed via `Rails.app.revision`.
 
 When `true`, rails console starts in sandbox mode. To start rails console in non-sandbox mode, `--no-sandbox` must be specified. This is helpful to avoid accidental writing to the production database. Defaults to `false`.
 
+#### `config.scripts.show_scripts`
+
+When `true` it enables the routes for the script folder UI. By default this is `true`.
+
+```ruby
+config.scripts.show_scripts = true
+```
+
+#### `config.scripts.route_constraint_class`
+
+Specifies the Routing constraint to gate all generated script routes behind. The default constraint
+is `false` to avoid enabling this without a proper constraint. It is recommended to properly authorize
+the scripts route if/when exposed in production as a safeguard against unauthorized user actions.
+
+```ruby
+config.scripts.route_constraint_class = AuthorizedScriptsConstraint`
+```
+
+An example constraint might look like:
+
+```ruby
+class AuthorizedScriptsConstraint
+  def matches?(request)
+    return false unless current_session(request)
+
+    current_user(request).admin?
+  end
+
+  private
+
+  def current_session(request)
+    Session.find_by(id: request.cookie_jar.signed[:session_id])
+  end
+
+  def current_user(request)
+    current_session(request).user
+  end
+end
+```
+
 #### `config.secret_key_base`
 
 The fallback for specifying the input secret for an application's key generator.

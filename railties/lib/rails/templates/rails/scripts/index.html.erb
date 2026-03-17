@@ -1,0 +1,18 @@
+<h1><%= @page_title %></h1>
+
+<% if flash[:alert] %>
+  Alert: <%= flash[:alert] %>
+<% end %>
+
+<div>
+  <% if @available_scripts.any? %>
+    <ul>
+      <% @available_scripts.each do |script| %>
+        <li><%= link_to script[:filename], script[:route] %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>You have not defined any scripts.</p>
+    <p>Read <%= link_to "Rails Scripts directory structure", "https://guides.rubyonrails.org/getting_started.html#directory-structure" %> to learn how to define your first.</p>
+  <% end %>
+</div>

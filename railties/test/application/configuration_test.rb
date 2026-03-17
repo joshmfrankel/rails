@@ -37,6 +37,12 @@ end
 
 class ::MyOldKeyProvider; end
 
+class DummyAuthorizedScriptsConstraint
+  def matches?(request)
+    false
+  end
+end
+
 module ApplicationTests
   class ConfigurationTest < ActiveSupport::TestCase
     include ActiveSupport::Testing::Isolation
@@ -5294,6 +5300,34 @@ module ApplicationTests
 
       get "/posts"
       assert_equal "[:active_record_connected_to_stack, :custom_key]", last_response.body
+    end
+
+    test "config.scripts.show_scripts defaults to `true`" do
+      app "development"
+
+      assert_equal true, Rails.application.config.scripts.show_scripts
+    end
+
+    test "config.scripts.show_scripts can be set in the configuration file" do
+      add_to_config "config.scripts.show_scripts = false"
+
+      app "development"
+
+      assert_equal false, Rails.application.config.scripts.show_scripts
+    end
+
+    test "config.scripts.route_constraint_class defaults to `Rails::Scripts::NullAuthorizationConstraint`" do
+      app "development"
+
+      assert_equal Rails::Scripts::NullAuthorizationConstraint, Rails.application.config.scripts.route_constraint_class
+    end
+
+    test "config.scripts.route_constraint_class can be set in the configuration file" do
+      add_to_config "config.scripts.route_constraint_class = ::DummyAuthorizedScriptsConstraint"
+
+      app "development"
+
+      assert_equal ::DummyAuthorizedScriptsConstraint, Rails.application.config.scripts.route_constraint_class
     end
 
     private

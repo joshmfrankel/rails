@@ -15,6 +15,8 @@ require "rails/backtrace_cleaner"
 require "active_support/railtie"
 require "action_dispatch/railtie"
 
+require "rails/scripts/railtie"
+
 # UTF-8 is the default internal and external encoding.
 silence_warnings do
   Encoding.default_external = Encoding::UTF_8
@@ -31,6 +33,7 @@ module Rails
   autoload :MailersController
   autoload :WelcomeController
   autoload :DevtoolsController
+  autoload :ScriptsController
 
   eager_autoload do
     autoload :HealthController
